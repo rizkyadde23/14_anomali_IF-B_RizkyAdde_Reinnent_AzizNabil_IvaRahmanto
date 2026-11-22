@@ -1,183 +1,185 @@
 # Prediksi Harga Properti di Portugal dengan Regresi
 
-Proyek **Data Science UTS 2026/2027** ini mengeksplorasi data listing properti di Portugal sebagai tahap awal untuk membangun model prediksi harga properti menggunakan pendekatan regresi.
+Proyek **Data Science UTS 2026/2027** ini menganalisis pasar properti di Portugal dan membangun model prediksi harga properti penawaran menggunakan pendekatan regresi *machine learning*.
 
-Notebook utama, `UTS_DataScience_EDA_Properti_Portugal.ipynb`, berfokus pada **Business Understanding dan Data Understanding (Exploratory Data Analysis/EDA)**. Analisis dilakukan untuk memahami karakteristik data, memeriksa kualitasnya, menemukan pola harga dan fitur properti, serta menyusun dasar untuk tahap *data preparation* dan pemodelan berikutnya.
+Notebook utama, `UTS_DataScience_EDA_Properti_Portugal.ipynb`, mencakup alur kerja *end-to-end* yang komprehensif mulai dari **Business Understanding**, **Exploratory Data Analysis (EDA)**, **Data Cleaning & Anti-Leakage Preprocessing**, **Pemodelan Regresi (OLS Linear Regression vs Random Forest Regressor)**, hingga **Evaluasi Komparatif & Rekomendasi Bisnis**.
 
-> **Catatan ruang lingkup:** notebook ini adalah tahap eksplorasi dan pemahaman data. Judul proyek mengarah pada prediksi dengan regresi, tetapi notebook ini belum melatih atau mengevaluasi model regresi.
+> **Status Proyek:** Pipeline Machine Learning telah selesai diimplementasikan secara penuh dengan pencegahan *data leakage* (split diawal), transformasi log pada variabel target $\ln(1 + \text{Price})$, regularisasi model pohon ensemble, serta evaluasi komprehensif menggunakan metrik absolut ($R^2$, RMSE, MAE) dan relatif (MAPE, MdAPE).
+
+---
+
+## Ringkasan Performa Model (Hasil Evaluasi Terbaru)
+
+Berdasarkan pengujian pada data uji (*test set* 20%) dengan target yang ditransformasikan kembali ke satuan Euro asli (€):
+
+| Model Regresi | $R^2$ Train | $R^2$ Test | RMSE Test (€) | MAE Test (€) | MAPE Test (%) | MdAPE Test (%) | Status |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **OLS Linear Regression (Baseline)** | 0.208 | 0.258 | €418.185 | €186.204 | 52,40% | 33,79% | Baseline Linear |
+| **Random Forest Regressor (Alternatif)** | **0.765** | **0.645** | **€289.157** | **€128.364** | **33,10%** | **22,75%** | **Model Terbaik** |
+
+- **Temuan Kunci:** Random Forest Regressor secara konsisten mengungguli OLS Linear Regression pada seluruh metrik. Nilai **MdAPE = 22,75%** menunjukkan bahwa bagi separuh listing properti, model mampu menaksir harga dengan deviasi hanya ~22% dari harga pasar aktual.
+- **Pengendalian Overfitting:** Penambahan regularisasi `min_samples_leaf=4` berhasil memangkas selisih antara performa *train* dan *test*, memastikan model stabil untuk generalisasi data baru.
+
+---
 
 ## Tujuan Proyek
 
 - Memahami struktur dataset listing properti di Portugal.
 - Mengidentifikasi tipe data, nilai kosong, duplikasi, outlier, dan inkonsistensi.
-- Mengeksplorasi hubungan harga dengan karakteristik fisik, lokasi, dan sertifikat energi properti.
-- Memeriksa representativitas data dan potensi bias sampel.
-- Menentukan langkah validasi awal untuk menyiapkan data sebelum pemodelan regresi.
+- Mengeksplorasi hubungan harga dengan karakteristik fisik, lokasi geografis, dan sertifikat energi properti.
+- Menyiapkan data dengan kaidah *strict anti-data leakage* (pemisahan data latih dan uji sebelum kalkulasi imputasi/kategori).
+- Membangun, menguji, dan membandingkan performa model regresi parametrik (OLS) dan non-linear ensemble (Random Forest).
+- Menyusun rekomendasi praktis bagi *stakeholder* (pembeli, investor, agen properti) berdasarkan temuan *feature importance*.
+
+---
 
 ## Dataset
 
-Notebook membaca dataset CSV bernama `portugal_listinigs.csv` (perhatikan ejaan nama file yang digunakan pada konfigurasi notebook).
+Notebook membaca dataset CSV bernama `portugal_listinigs.csv`.
 
-- **Unit observasi:** satu baris mewakili satu listing properti.
-- **Target potensial:** `Price`, yaitu harga penawaran properti dalam Euro (€).
-- **Cakupan analisis:** seluruh listing untuk memahami data, kemudian subset properti hunian bertipe `Apartment` dan `House` untuk sejumlah analisis dan aturan validasi.
-- **Ukuran acuan dalam notebook:** 188.797 baris dan 23 kolom. Jumlah aktual dapat berbeda jika file dataset diperbarui atau diganti.
+- **Unit observasi:** Satu baris mewakili satu listing properti.
+- **Target prediksi:** `Price`, yaitu harga penawaran properti dalam Euro (€).
+- **Cakupan analisis:** Seluruh listing untuk pemahaman data makro, kemudian subset properti hunian bertipe `Apartment` dan `House` untuk pemodelan regresi.
+- **Ukuran acuan dataset:** ~188.797 baris dan 23 kolom.
 
-Beberapa kolom yang dianalisis antara lain:
+Beberapa variabel kunci yang dianalisis:
 
-| Kelompok | Contoh variabel | Kegunaan |
+| Kelompok | Contoh Variabel | Kegunaan |
 |---|---|---|
-| Harga | `Price` | Harga penawaran properti |
-| Lokasi | `District`, `City`, `Town` | Membandingkan distribusi listing dan harga antarwilayah |
-| Tipe properti | `Type` | Memahami komposisi jenis listing |
-| Luas | `TotalArea`, `LivingArea`, `BuiltArea`, `LotSize` | Mengeksplorasi hubungan ukuran dan harga |
-| Fasilitas/ruangan | `NumberOfBedrooms`, `NumberOfBathrooms`, `TotalRooms`, `NumberOfWC`, `Parking`, `Garage` | Memahami karakteristik properti |
-| Informasi bangunan | `ConstructionYear`, `Floor`, `ConservationStatus` | Mengeksplorasi usia dan kondisi bangunan |
-| Energi | `EnergyCertificate`, `EnergyEfficiencyLevel`, `ElectricCarsCharging` | Melihat ketersediaan dan kategori informasi energi |
-| Waktu publikasi | `PublishDate` | Memeriksa pola data terkait waktu publikasi |
+| Harga | `Price` | Variabel target penawaran properti |
+| Lokasi | `District`, `City`, `Town` | Distribusi geografis dan variasi harga antarwilayah |
+| Tipe properti | `Type` | Klasifikasi tipe properti (fokus: *Apartment* & *House*) |
+| Luas | `TotalArea`, `LivingArea`, `BuiltArea`, `LotSize` | Penentu utama kapasitas dan valuasi properti |
+| Fasilitas | `NumberOfBedrooms`, `NumberOfBathrooms`, `Parking`, `Elevator` | Atribut fisik dan kenyamanan unit |
+| Bangunan & Energi | `ConstructionYear`, `EnergyCertificate`, `ConservationStatus` | Usia bangunan, efisiensi energi, dan kondisi fisik |
 
-Definisi, tipe data, jumlah nilai unik, rentang nilai, dan persentase nilai kosong diperiksa langsung melalui *data dictionary* yang dibuat oleh notebook.
+---
 
-## Tahapan Analisis
+## Tahapan Analisis & Metodologi
 
-Notebook disusun mengikuti alur berikut.
+1. **Business Understanding:** Perumusan masalah valuasi properti, *business questions*, penentuan metode regresi, dan metrik evaluasi.
+2. **Data Gathering & Data Dictionary:** Pemuatan dataset mentah dan penyusunan kamus data lengkap.
+3. **Exploratory Data Analysis (EDA) & Kualitas Data:**
+   - Pemeriksaan *missing values*, duplikasi data, dan analisis kemiringan distribusi (*skewness*) harga.
+   - Filter subset hunian wajar (`Apartment` & `House`) dengan batas harga (€10k - €10M) dan harga per m² wajar.
+   - Analisis korelasi Spearman dan hubungan luas properti vs harga.
+4. **Data Cleaning & Anti-Leakage Preprocessing:**
+   - **Train-Test Split (80:20)** dieksekusi di awal sebelum kalkulasi statistik apa pun.
+   - Imputasi median kamar per tipe properti dan pengelompokan `District` dihitung **hanya dari data latih** lalu dipetakan ke data uji.
+   - Pembuangan fitur berisiko kebocoran data (`ppm2`) dan *high cardinality* (`City`, `Town`).
+   - *One-Hot Encoding* konsisten dengan penyelarasan kolom data uji.
+5. **Pemodelan Regresi:**
+   - **Target Log-Transformation:** Menggunakan $\ln(1 + \text{Price})$ untuk mengatasi skewness ekstrem.
+   - **Baseline:** OLS Linear Regression dengan *standardized numeric features*.
+   - **Alternative:** Random Forest Regressor dengan *hyperparameter tuning* (`min_samples_leaf=4`, `max_depth=16`).
+6. **Evaluasi & Perbandingan Model:**
+   - Transformasi balik prediksi ke satuan Euro (€) via `np.expm1`.
+   - Komparasi metrik $R^2$, RMSE, MAE, MAPE, dan MdAPE pada *train* vs *test*.
+   - Visualisasi komparatif, plot *Actual vs Predicted*, dan analisis *Feature Importance*.
+7. **Konklusi, Rekomendasi Bisnis & Model Persistence:**
+   - Sintesis wawasan dominansi fitur (luas area ~50%, diikuti lokasi Lisboa & Porto).
+   - Rekomendasi praktis valuasi wajar bagi pembeli dan agen.
+   - Ekspor model dan metadata ke `models/rf_portugal_property_pipeline.joblib`.
 
-1. **Konfigurasi dan pemuatan data**  
-   Mengimpor pustaka, menetapkan seed, membaca file CSV, dan memeriksa ukuran serta tipe data.
-
-2. **Pembuatan data dictionary**  
-   Merangkum karakteristik setiap kolom, termasuk tipe data, jumlah nilai unik, nilai kosong, dan statistik ringkas.
-
-3. **Pemeriksaan kualitas data**
-   - Mengukur *missing values* per kolom dan memeriksa pola kekosongan bersama.
-   - Mengidentifikasi duplikasi penuh dan kandidat duplikasi berdasarkan kombinasi atribut listing.
-   - Memeriksa distribusi harga, kemencengan (*skewness*), serta nilai ekstrem pada harga dan variabel ukuran/jumlah.
-   - Memeriksa inkonsistensi kategori atau format pada sejumlah kolom.
-
-4. **Validasi awal data hunian**  
-   Memilih listing bertipe `Apartment` dan `House`, lalu menerapkan tahapan validasi seperti penghapusan duplikasi dan pemeriksaan rentang harga serta variabel terkait. Detail aturan dan jumlah baris pada setiap tahap ditampilkan oleh notebook.
-
-5. **Exploratory Data Analysis (EDA)**
-   - Komposisi tipe properti.
-   - Distribusi listing dan perbedaan harga antar-distrik.
-   - Perbandingan harga berdasarkan sertifikat energi.
-   - Korelasi Spearman antarvariabel numerik dan hubungan luas terhadap harga.
-   - Perbandingan harga per meter persegi berdasarkan kondisi, tahun pembangunan, dan fasilitas.
-
-6. **Representativitas dan potensi bias sampel**  
-   Memeriksa konsentrasi listing berdasarkan distrik serta distribusi wilayah untuk memahami keterbatasan representasi dataset.
-
-7. **Ringkasan angka kunci**  
-   Menampilkan kembali metrik penting agar hasil analisis dapat dibandingkan dengan laporan UTS.
+---
 
 ## Teknologi dan Pustaka
 
-- **Python** — bahasa pemrograman untuk analisis.
-- **Jupyter Notebook** — lingkungan kerja interaktif.
-- **Pandas** — pemuatan, manipulasi, dan analisis data tabular.
-- **NumPy** — komputasi numerik.
-- **Matplotlib** — visualisasi distribusi, perbandingan, dan hubungan antarvariabel.
+- **Python** (versi 3.10+) — Bahasa pemrograman utama.
+- **Jupyter Notebook** — Lingkungan analisis interaktif.
+- **Pandas** & **NumPy** — Manipulasi data tabular dan komputasi numerik.
+- **Matplotlib** & **Seaborn** — Visualisasi data analitis dan performa model.
+- **Scikit-Learn** — Prapemrosesan fitur, transformasi data, algoritma regresi, dan metrik evaluasi.
+- **Joblib** — Serialisasi dan penyimpanan model terlatih.
+
+---
 
 ## Struktur Proyek
 
-Susunan file yang disarankan:
-
 ```text
-project/
-├── UTS_DataScience_EDA_Properti_Portugal.ipynb
-├── portugal_listinigs.csv
-├── README.md
-├── requirements.text
-└── figures/
-    └── # Grafik hasil analisis yang disimpan oleh notebook
+data_science/
+├── UTS_DataScience_EDA_Properti_Portugal.ipynb   # Notebook utama end-to-end
+├── portugal_listinigs.csv                        # Dataset listing properti Portugal
+├── README.md                                     # Dokumentasi lengkap proyek
+├── requirements.txt                              # Daftar dependensi pustaka Python
+├── .gitignore                                    # Aturan pengabaian file Git
+├── models/
+│   ├── .gitkeep
+│   └── rf_portugal_property_pipeline.joblib      # Model Random Forest tersimpan
+└── figures/                                      # Direktori visualisasi grafik hasil eksekusi
+    ├── fig2_1_missing.png
+    ├── fig2_2_price_hist.png
+    ├── fig2_3_type.png
+    ├── fig2_4_district.png
+    ├── fig2_5_energy.png
+    ├── fig2_6_corr.png
+    ├── fig2_7_scatter.png
+    ├── fig3_1_metrics_comparison.png
+    ├── fig3_2_actual_vs_predicted.png
+    └── fig3_4_feature_importance.png
 ```
 
-Folder `figures/` dibuat secara otomatis oleh notebook. Grafik yang dihasilkan disimpan di folder tersebut ketika sel terkait dijalankan.
+---
 
 ## Cara Menjalankan
 
-### 1. Siapkan Python dan virtual environment (opsional, tetapi disarankan)
+### 1. Siapkan Python dan Virtual Environment (Disarankan)
 
 Windows:
-
-```bash
+```powershell
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
 macOS/Linux:
-
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Instal dependensi
+### 2. Instal Dependensi
 
 ```bash
-pip install pandas numpy matplotlib jupyter
+pip install -r requirements.txt
 ```
 
-### 3. Letakkan dataset
+### 3. Letakkan Dataset
 
-Tempatkan `portugal_listinigs.csv` di direktori yang sama dengan notebook. Jika nama atau lokasi file berbeda, sesuaikan nilai `DATA_PATH` pada sel konfigurasi notebook. Notebook juga mendukung pengaturan lokasi file melalui environment variable `DATA_PATH`.
-
-Contoh di PowerShell:
+Tempatkan file `portugal_listinigs.csv` di direktori yang sama dengan notebook. Lokasi berkas juga dapat ditentukan melalui *environment variable* `DATA_PATH`:
 
 ```powershell
-$env:DATA_PATH = "path\ke\dataset.csv"
+$env:DATA_PATH = "portugal_listinigs.csv"
 ```
 
-### 4. Jalankan notebook
+### 4. Eksekusi Notebook
+
+Jalankan Jupyter Notebook atau eksekusi langsung dari terminal:
 
 ```bash
-jupyter notebook
+jupyter notebook UTS_DataScience_EDA_Properti_Portugal.ipynb
+```
+Atau eksekusi mandiri tanpa GUI:
+```bash
+jupyter nbconvert --to notebook --execute --inplace UTS_DataScience_EDA_Properti_Portugal.ipynb
 ```
 
-Buka `UTS_DataScience_EDA_Properti_Portugal.ipynb`, kemudian jalankan seluruh sel secara berurutan menggunakan **Run All**. Jalankan dari awal agar variabel dan hasil perhitungan yang dibutuhkan oleh sel berikutnya sudah tersedia.
+---
 
-## Output yang Dihasilkan
+## Pengembangan Lanjutan yang Direkomendasikan
 
-- Ringkasan ukuran dan struktur dataset.
-- *Data dictionary*.
-- Tabel dan visualisasi kualitas data.
-- Ringkasan pemeriksaan duplikasi, outlier, dan validasi awal.
-- Grafik distribusi tipe properti, harga per wilayah, dan kategori sertifikat energi.
-- Analisis korelasi serta hubungan luas properti dengan harga.
-- Tabel perbandingan harga per meter persegi berdasarkan kondisi, usia, dan fasilitas.
-- Ringkasan angka kunci untuk membantu penyusunan laporan.
-- File grafik pada folder `figures/`.
+Pekerjaan dapat diperluas lebih lanjut pada:
+1. **Model Gradient Boosting Modern:** Menguji algoritma LightGBM, XGBoost, atau CatBoost yang terkenal unggul dalam kecepatan dan akurasi pada data tabular spasial.
+2. **Penambahan Fitur Geospasial Mikro:** Mengintegrasikan koordinat latitude/longitude untuk menghitung jarak ke stasiun metro, pantai, atau pusat kota.
+3. **Deployment Aplikasi:** Membangun antarmuka kalkulator estimasi harga berbasis web interaktif menggunakan Streamlit atau FastAPI.
 
-Angka hasil analisis bergantung pada versi dataset yang digunakan. Karena itu, gunakan file CSV yang sama dengan laporan jika ingin mereproduksi angka dan grafik secara konsisten.
-
-## Catatan Interpretasi
-
-- Harga yang sangat tinggi atau jauh dari mayoritas data tidak otomatis merupakan kesalahan; nilai tersebut perlu diperiksa berdasarkan konteks properti.
-- Nilai kosong dapat menunjukkan informasi yang tidak dicantumkan pada listing, bukan selalu berarti nilai sebenarnya nol.
-- Hubungan atau korelasi antara suatu fitur dan harga tidak membuktikan hubungan sebab-akibat.
-- Harga penawaran belum tentu sama dengan harga transaksi akhir.
-- Konsentrasi listing pada wilayah tertentu dapat menyebabkan hasil analisis kurang mewakili seluruh Portugal.
-- Aturan validasi yang diterapkan merupakan keputusan analitis yang perlu didokumentasikan dan ditinjau sebelum membangun model.
-
-## Pengembangan Selanjutnya
-
-Setelah tahap pemahaman data, pekerjaan dapat dilanjutkan dengan:
-
-1. **Data Preparation:** menangani nilai kosong, duplikasi, kategori, tipe data, dan nilai ekstrem berdasarkan aturan yang terdokumentasi.
-2. **Feature Engineering:** memilih atau membentuk fitur yang relevan serta menghindari kebocoran data (*data leakage*).
-3. **Train-test split:** membagi data untuk pelatihan dan evaluasi dengan strategi yang sesuai.
-4. **Modeling:** melatih model regresi sebagai baseline dan membandingkannya dengan model alternatif.
-5. **Evaluation:** mengevaluasi model menggunakan metrik seperti MAE, RMSE, dan R².
-6. **Kesimpulan:** mendokumentasikan performa, keterbatasan, dan kemungkinan penggunaan model.
+---
 
 ## Kontributor
 
-Proyek ini disusun oleh :  
-1. Rizky Adde Rachmad / 123240150
-2. Aziz Nabil Putra Darmawan / 123240239
-3. Reinnent Rasika Zahrain / 123240242
-4. Iva Rohmanto / 123240252
-  
-untuk memenuhi tugas **UTS Data Science Tahun Akademik 2026/2027**.
+Proyek ini disusun oleh:  
+1. **Rizky Adde Rachmad** / 123240150  
+2. **Aziz Nabil Putra Darmawan** / 123240239  
+3. **Reinnent Rasika Zahrain** / 123240242  
+4. **Iva Rohmanto** / 123240252  
 
----
+*Praktikum Data Science Tahun Akademik 2026/2027 — Program Studi Informatika, Fakultas Teknik Industri, UPN "Veteran" Yogyakarta*
