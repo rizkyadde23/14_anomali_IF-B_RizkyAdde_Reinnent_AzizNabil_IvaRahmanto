@@ -1,0 +1,320 @@
+{
+ "final": [
+  {
+   "Model": "OLS Linear Regression (Baseline)",
+   "R2_Train": 0.208463,
+   "R2_Test": 0.258237,
+   "MAE_Train (\u20ac)": 186315.553052,
+   "MAE_Test (\u20ac)": 186203.808272,
+   "RMSE_Test (\u20ac)": 418184.528198,
+   "MAPE_Test (%)": 52.398585,
+   "MdAPE_Test (%)": 33.792454,
+   "Gap R2 (Train-Test)": -0.049773
+  },
+  {
+   "Model": "Random Forest (Tahap 1)",
+   "R2_Train": 0.76493,
+   "R2_Test": 0.645358,
+   "MAE_Train (\u20ac)": 106454.186518,
+   "MAE_Test (\u20ac)": 128371.09317,
+   "RMSE_Test (\u20ac)": 289154.87445,
+   "MAPE_Test (%)": 33.105055,
+   "MdAPE_Test (%)": 22.760042,
+   "Gap R2 (Train-Test)": 0.119572
+  },
+  {
+   "Model": "LightGBM (tuned)",
+   "R2_Train": 0.998967,
+   "R2_Test": 0.85065,
+   "MAE_Train (\u20ac)": 8805.30158,
+   "MAE_Test (\u20ac)": 73854.649013,
+   "RMSE_Test (\u20ac)": 187645.38308,
+   "MAPE_Test (%)": 20.173617,
+   "MdAPE_Test (%)": 11.650223,
+   "Gap R2 (Train-Test)": 0.148317
+  },
+  {
+   "Model": "XGBoost (tuned)",
+   "R2_Train": 0.999611,
+   "R2_Test": 0.846273,
+   "MAE_Train (\u20ac)": 3887.635303,
+   "MAE_Test (\u20ac)": 74157.130004,
+   "RMSE_Test (\u20ac)": 190374.975978,
+   "MAPE_Test (%)": 20.375706,
+   "MdAPE_Test (%)": 11.771821,
+   "Gap R2 (Train-Test)": 0.153337
+  },
+  {
+   "Model": "CatBoost",
+   "R2_Train": 0.987635,
+   "R2_Test": 0.849816,
+   "MAE_Train (\u20ac)": 32633.623903,
+   "MAE_Test (\u20ac)": 75509.172532,
+   "RMSE_Test (\u20ac)": 188168.863585,
+   "MAPE_Test (%)": 20.482456,
+   "MdAPE_Test (%)": 12.398223,
+   "Gap R2 (Train-Test)": 0.137819
+  },
+  {
+   "Model": "Ensemble LGB+XGB+Cat (Tahap 2)",
+   "R2_Train": 0.996598,
+   "R2_Test": 0.85419,
+   "MAE_Train (\u20ac)": 17224.375546,
+   "MAE_Test (\u20ac)": 72725.929461,
+   "RMSE_Test (\u20ac)": 185408.111261,
+   "MAPE_Test (%)": 19.877366,
+   "MdAPE_Test (%)": 11.608757,
+   "Gap R2 (Train-Test)": 0.142407
+  }
+ ],
+ "ablation": [
+  {
+   "Konfigurasi fitur": "A. 10 fitur asli notebook + LightGBM",
+   "Jumlah fitur": 10,
+   "R2 validasi": 0.68113,
+   "MAE validasi (\u20ac)": 124680.726311
+  },
+  {
+   "Konfigurasi fitur": "B. + fitur asli yang sebelumnya dibuang & turunan",
+   "Jumlah fitur": 27,
+   "R2 validasi": 0.7368,
+   "MAE validasi (\u20ac)": 110028.923995
+  },
+  {
+   "Konfigurasi fitur": "C. + target encoding lokasi (District/City/Town)",
+   "Jumlah fitur": 42,
+   "R2 validasi": 0.839019,
+   "MAE validasi (\u20ac)": 81866.790373
+  }
+ ],
+ "weights": {
+  "LightGBM": 0.28829064481002975,
+  "XGBoost": 0.2789744210342871,
+  "CatBoost": 0.43273493415568315
+ },
+ "best_iter": {
+  "LightGBM": 3191,
+  "XGBoost": 2287,
+  "CatBoost": 4999
+ },
+ "rob": [
+  {
+   "Subset": "Semua baris uji",
+   "Model": "RF Tahap 1",
+   "n": 22023,
+   "R2": 0.645358,
+   "MAE (\u20ac)": 128371.09317
+  },
+  {
+   "Subset": "Semua baris uji",
+   "Model": "Ensemble Tahap 2",
+   "n": 22023,
+   "R2": 0.85419,
+   "MAE (\u20ac)": 72725.929461
+  },
+  {
+   "Subset": "Dengan kembaran di train",
+   "Model": "RF Tahap 1",
+   "n": 4140,
+   "R2": 0.828432,
+   "MAE (\u20ac)": 95844.261811
+  },
+  {
+   "Subset": "Dengan kembaran di train",
+   "Model": "Ensemble Tahap 2",
+   "n": 4140,
+   "R2": 0.974833,
+   "MAE (\u20ac)": 32852.159341
+  },
+  {
+   "Subset": "TANPA kembaran di train",
+   "Model": "RF Tahap 1",
+   "n": 17883,
+   "R2": 0.606706,
+   "MAE (\u20ac)": 135901.210143
+  },
+  {
+   "Subset": "TANPA kembaran di train",
+   "Model": "Ensemble Tahap 2",
+   "n": 17883,
+   "R2": 0.829475,
+   "MAE (\u20ac)": 81956.897883
+  }
+ ],
+ "top_features": {
+  "est_te_town": 0.23903,
+  "est_te_city": 0.16717,
+  "Bathrooms": 0.09662,
+  "te_city": 0.06541,
+  "LivingArea": 0.04714,
+  "te_town": 0.04365,
+  "ConstructionYear": 0.04206,
+  "te_town_type": 0.03799,
+  "est_te_district": 0.03445,
+  "LotSize": 0.02177,
+  "te_city_type": 0.0171,
+  "logLiving": 0.01602
+ },
+ "seg": [
+  {
+   "Segmen harga": "< \u20ac150k",
+   "Model": "RF Tahap 1",
+   "n": 3411,
+   "MAE (\u20ac)": 47622.21,
+   "MdAPE (%)": 42.74,
+   "Bias rata-rata (\u20ac)": 36596.04
+  },
+  {
+   "Segmen harga": "< \u20ac150k",
+   "Model": "Ensemble Tahap 2",
+   "n": 3411,
+   "MAE (\u20ac)": 29981.55,
+   "MdAPE (%)": 26.47,
+   "Bias rata-rata (\u20ac)": 18659.64
+  },
+  {
+   "Segmen harga": "\u20ac150k\u2013300k",
+   "Model": "RF Tahap 1",
+   "n": 7695,
+   "MAE (\u20ac)": 61590.22,
+   "MdAPE (%)": 20.37,
+   "Bias rata-rata (\u20ac)": 24745.05
+  },
+  {
+   "Segmen harga": "\u20ac150k\u2013300k",
+   "Model": "Ensemble Tahap 2",
+   "n": 7695,
+   "MAE (\u20ac)": 36264.09,
+   "MdAPE (%)": 11.03,
+   "Bias rata-rata (\u20ac)": 8684.36
+  },
+  {
+   "Segmen harga": "\u20ac300k\u2013600k",
+   "Model": "RF Tahap 1",
+   "n": 7178,
+   "MAE (\u20ac)": 99579.55,
+   "MdAPE (%)": 18.34,
+   "Bias rata-rata (\u20ac)": -15579.98
+  },
+  {
+   "Segmen harga": "\u20ac300k\u2013600k",
+   "Model": "Ensemble Tahap 2",
+   "n": 7178,
+   "MAE (\u20ac)": 56481.28,
+   "MdAPE (%)": 8.6,
+   "Bias rata-rata (\u20ac)": 2153.31
+  },
+  {
+   "Segmen harga": "\u20ac600k\u20131,2jt",
+   "Model": "RF Tahap 1",
+   "n": 2631,
+   "MAE (\u20ac)": 229358.92,
+   "MdAPE (%)": 24.5,
+   "Bias rata-rata (\u20ac)": -123543.02
+  },
+  {
+   "Segmen harga": "\u20ac600k\u20131,2jt",
+   "Model": "Ensemble Tahap 2",
+   "n": 2631,
+   "MAE (\u20ac)": 127983.55,
+   "MdAPE (%)": 10.47,
+   "Bias rata-rata (\u20ac)": -22740.07
+  },
+  {
+   "Segmen harga": "> \u20ac1,2jt",
+   "Model": "RF Tahap 1",
+   "n": 1108,
+   "MAE (\u20ac)": 787468.54,
+   "MdAPE (%)": 35.59,
+   "Bias rata-rata (\u20ac)": -677245.07
+  },
+  {
+   "Segmen harga": "> \u20ac1,2jt",
+   "Model": "Ensemble Tahap 2",
+   "n": 1108,
+   "MAE (\u20ac)": 431567.27,
+   "MdAPE (%)": 14.63,
+   "Bias rata-rata (\u20ac)": -242152.12
+  }
+ ],
+ "err_share_le20": 68.0470417291014,
+ "err_share_le10": 45.279934613812834,
+ "err_share_gt50": 7.67833628479317,
+ "worst": [
+  {
+   "Type": "House",
+   "District": "Lisboa",
+   "Town": "Sintra (Santa Maria e S\u00e3o Miguel, S\u00e3o Martinho e S\u00e3o Pedro de Penaferrim)",
+   "TotalArea": 323.0,
+   "LivingArea": 299.0,
+   "NumberOfBedrooms": 3.0,
+   "NumberOfBathrooms": 5.0,
+   "ConstructionYear": 1951.0,
+   "ConservationStatus": NaN,
+   "Harga_Aktual": 182000.0,
+   "Harga_Prediksi": 866950.0,
+   "Selisih_Abs": 684950.0,
+   "Error_%": 376.3
+  },
+  {
+   "Type": "House",
+   "District": "Set\u00fabal",
+   "Town": "Charneca de Caparica e Sobreda",
+   "TotalArea": 230.0,
+   "LivingArea": 230.0,
+   "NumberOfBedrooms": NaN,
+   "NumberOfBathrooms": NaN,
+   "ConstructionYear": 1980.0,
+   "ConservationStatus": NaN,
+   "Harga_Aktual": 100000.0,
+   "Harga_Prediksi": 417680.0,
+   "Selisih_Abs": 317680.0,
+   "Error_%": 317.7
+  },
+  {
+   "Type": "House",
+   "District": "Porto",
+   "Town": "Margaride (Santa Eul\u00e1lia), V\u00e1rzea, Lagares, Varziela e Moure",
+   "TotalArea": 1061.0,
+   "LivingArea": 1061.0,
+   "NumberOfBedrooms": 5.0,
+   "NumberOfBathrooms": 7.0,
+   "ConstructionYear": 2009.0,
+   "ConservationStatus": NaN,
+   "Harga_Aktual": 300000.0,
+   "Harga_Prediksi": 1173523.0,
+   "Selisih_Abs": 873523.0,
+   "Error_%": 291.2
+  },
+  {
+   "Type": "House",
+   "District": "Porto",
+   "Town": "Canidelo",
+   "TotalArea": 316.0,
+   "LivingArea": 193.0,
+   "NumberOfBedrooms": 4.0,
+   "NumberOfBathrooms": 3.0,
+   "ConstructionYear": 2024.0,
+   "ConservationStatus": NaN,
+   "Harga_Aktual": 215000.0,
+   "Harga_Prediksi": 791142.0,
+   "Selisih_Abs": 576142.0,
+   "Error_%": 268.0
+  },
+  {
+   "Type": "House",
+   "District": "Lisboa",
+   "Town": "Silveira",
+   "TotalArea": 340.0,
+   "LivingArea": 339.0,
+   "NumberOfBedrooms": 5.0,
+   "NumberOfBathrooms": 5.0,
+   "ConstructionYear": 2009.0,
+   "ConservationStatus": "Used",
+   "Harga_Aktual": 180000.0,
+   "Harga_Prediksi": 656445.0,
+   "Selisih_Abs": 476445.0,
+   "Error_%": 264.7
+  }
+ ]
+}
